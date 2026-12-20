@@ -151,6 +151,7 @@ class SportsCar:
                    heading: float = 0.0) -> None:
         self.root.setPos(x, y, 0.03)
         self.root.setH(heading * 57.2957795131)
+        self.body_root.setHpr(0, 0, 0)
         for wheel in self.wheels:
             wheel.setP(0)
             wheel.setH(0)
@@ -161,26 +162,26 @@ class VolgaCar(SportsCar):
 
     def _build_body(self) -> None:
         body_color = self.paint_color
-        body = box(self.root, "Volga-four-door-sedan-body", (0, 0, 0.93),
+        body = box(self.body_root, "Volga-four-door-sedan-body", (0, 0, 0.93),
                    (1.86, 4.62, 0.62), body_color)
         self._paint(body, "Volga-enamel", 0.22)
-        hood = box(self.root, "Volga-long-bonnet", (0, 1.48, 1.20),
+        hood = box(self.body_root, "Volga-long-bonnet", (0, 1.48, 1.20),
                    (1.78, 1.40, 0.22), body_color)
-        trunk = box(self.root, "Volga-trunk", (0, -1.62, 1.20),
+        trunk = box(self.body_root, "Volga-trunk", (0, -1.62, 1.20),
                     (1.78, 1.02, 0.22), body_color)
         self._paint(hood, "Volga-bonnet-paint", 0.22)
         self._paint(trunk, "Volga-trunk-paint", 0.22)
         # Open cabin glazing: do not place an opaque cuboid behind the windows.
         # The roof is supported by separate A/B/C pillars, like a real sedan.
-        roof = box(self.root, "Volga-flat-roof", (0, -0.02, 2.12),
+        roof = box(self.body_root, "Volga-flat-roof", (0, -0.02, 2.12),
                    (1.55, 1.62, 0.12), body_color)
         self._paint(roof, "Volga-roof-paint", 0.2)
         glass_color = (0.045, 0.095, 0.12, 0.94)
         windows = [
-            make_glass(self.root, "Volga-windscreen", [
+            make_glass(self.body_root, "Volga-windscreen", [
                 (-0.70, 0.80, 1.60), (0.70, 0.80, 1.60),
                 (0.68, 0.48, 2.05), (-0.68, 0.48, 2.05)], glass_color),
-            make_glass(self.root, "Volga-rear-window", [
+            make_glass(self.body_root, "Volga-rear-window", [
                 (-0.68, -0.48, 2.05), (0.68, -0.48, 2.05),
                 (0.70, -0.83, 1.60), (-0.70, -0.83, 1.60)], glass_color),
         ]
@@ -188,7 +189,7 @@ class VolgaCar(SportsCar):
         for side in (-1, 1):
             for y, z0, z1 in ((0.49, 1.58, 2.08), (-0.02, 1.58, 2.08),
                               (-0.82, 1.58, 2.08)):
-                pillar = box(self.root, "Volga-window-pillar",
+                pillar = box(self.body_root, "Volga-window-pillar",
                              (side * (0.73 if z1 > 2 else 0.78), y,
                               (z0 + z1) / 2),
                              (0.085, 0.09, z1 - z0), body_color)
@@ -198,34 +199,34 @@ class VolgaCar(SportsCar):
             glass.setDepthWrite(False)
         for side in (-1, 1):
             for y in (-0.55, 0.48):
-                pane = make_glass(self.root, "Volga-side-window", [
+                pane = make_glass(self.body_root, "Volga-side-window", [
                     (side*0.82, y-0.44, 1.70), (side*0.82, y+0.44, 1.70),
                     (side*0.82, y+0.34, 2.04), (side*0.82, y-0.34, 2.04)],
                     glass_color)
                 pane.setTransparency(TransparencyAttrib.MAlpha)
                 pane.setDepthWrite(False)
             for y in (-0.95, 0.05):
-                box(self.root, "Volga-door-handle", (side*0.94, y, 1.20),
+                box(self.body_root, "Volga-door-handle", (side*0.94, y, 1.20),
                     (0.035, 0.25, 0.06), (0.72, 0.72, 0.68, 1))
-            box(self.root, "Volga-chrome-side-trim", (side*0.94, 0, 0.94),
+            box(self.body_root, "Volga-chrome-side-trim", (side*0.94, 0, 0.94),
                 (0.035, 3.55, 0.045), (0.68, 0.69, 0.66, 1))
-            box(self.root, "Volga-side-mirror", (side*0.92, 0.78, 1.55),
+            box(self.body_root, "Volga-side-mirror", (side*0.92, 0.78, 1.55),
                 (0.16, 0.25, 0.18), (0.65, 0.66, 0.64, 1))
-        box(self.root, "Volga-front-grille", (0, 2.32, 1.03),
+        box(self.body_root, "Volga-front-grille", (0, 2.32, 1.03),
             (0.90, 0.06, 0.32), (0.72, 0.73, 0.70, 1))
         for side in (-1, 1):
-            lamp = box(self.root, "Volga-round-headlamp", (side*0.62, 2.33, 1.16),
+            lamp = box(self.body_root, "Volga-round-headlamp", (side*0.62, 2.33, 1.16),
                        (0.34, 0.07, 0.34), (0.91, 0.94, 0.96, 1))
             lamp.setLightOff(1)
-            box(self.root, "Volga-front-indicator", (side*0.84, 2.30, 0.96),
+            box(self.body_root, "Volga-front-indicator", (side*0.84, 2.30, 0.96),
                 (0.12, 0.07, 0.12), (1.0, 0.48, 0.04, 1))
-            box(self.root, "Volga-tail-lamp", (side*0.69, -2.34, 1.15),
+            box(self.body_root, "Volga-tail-lamp", (side*0.69, -2.34, 1.15),
                 (0.30, 0.07, 0.35), (0.72, 0.025, 0.015, 1))
         for y in (-2.35, 2.36):
-            bumper = box(self.root, "Volga-chrome-bumper", (0, y, 0.76),
+            bumper = box(self.body_root, "Volga-chrome-bumper", (0, y, 0.76),
                          (2.00, 0.18, 0.16), (0.70, 0.72, 0.72, 1))
             self._paint(bumper, "Volga-chrome", 0.12)
-        box(self.root, "Volga-number-plate", (0, 2.405, 0.88),
+        box(self.body_root, "Volga-number-plate", (0, 2.405, 0.88),
             (0.48, 0.025, 0.12), (0.86, 0.87, 0.83, 1))
 
     def _build_wheels(self) -> None:
