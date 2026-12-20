@@ -71,7 +71,7 @@ func _build_city() -> void:
 func _build_player() -> void:
 	player = RGDVDVehicle.new()
 	player.name = "Player car"
-	player.position = Vector3(0, 1.4, -18)
+	player.position = Vector3(0, 0.6, -18)
 	add_child(player)
 	var camera_rig := RGDVChaseCamera.new()
 	camera_rig.name = "Chase camera"
