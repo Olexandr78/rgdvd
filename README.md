@@ -1,8 +1,6 @@
 # RGDVD
 
-**New engine direction: Unity.** The active migration project is in `UnityProject/` and targets Unity **6000.7.1f1**. It contains the first C# driving/camera/HUD foundation and an editor-generated midnight city scene. The Windows build workflow is `.github/workflows/unity-build.yml`; it is manually triggered and requires a Unity license secret before it can produce a build.
-
-The original Python/Panda3D implementation is retained below as a legacy prototype and feature reference while the Unity version is developed. It has not been deleted or represented as already ported.
+**Active engine: Godot 4.8 (MIT, no activation required).** The new project is in `GodotProject/`; its Windows build workflow is `.github/workflows/godot-build.yml` and can validate/export the project in GitHub Actions without Unity credentials. The earlier Unity experiment is retained in `UnityProject/` as a legacy prototype and has not been deleted. The original Python/Panda3D game remains in the repository as the existing playable prototype and feature reference; the Godot version is being built as its successor, not falsely described as a completed port.
 
 ## Current build — 0.3.0
 
