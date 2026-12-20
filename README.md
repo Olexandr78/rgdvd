@@ -69,7 +69,7 @@ On Windows, run_windows.bat checks and installs dependencies before launch.
 
 ## DVD / offline Windows build
 
-build_dvd.bat builds a self-contained Windows folder using PyInstaller, checks the payload against a conservative single-layer DVD-R limit, and creates RGDVD.iso when Microsoft's oscdimg (from Windows ADK Deployment Tools) is installed.
+build_dvd.bat builds a self-contained Windows folder using PyInstaller, checks the payload against the 4,300,000,000-byte single-layer DVD-R budget, and creates RGDVD.iso when Microsoft's oscdimg (from Windows ADK Deployment Tools) is installed.
 
 Run the build on Windows:
 
@@ -77,7 +77,7 @@ Run the build on Windows:
 build_dvd.bat
 ~~~
 
-The game folder is bundled with its Python runtime; the target PC does not need Python installed. This produces a compact offline build, but the final folder/ISO size must be checked after the build. The current procedural art is small; high-resolution photoreal car and environment asset packs have not been included.
+The game folder is bundled with its Python runtime; the target PC does not need Python installed. The requested 4.30 GB is the content-size target and the DVD build's hard upper budget, not the current measured build size. The existing procedural prototype is substantially smaller; no filler files are added to fake the target. Reaching 4.30 GB with real content requires authored or licensed high-resolution vehicle, city, track, audio and environment assets. The final folder/ISO size must be measured after each release build.
 
 ## Memory and performance target
 
