@@ -1,0 +1,40 @@
+name: Unity Windows Build
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "UnityProject/**"
+      - ".github/workflows/unity-build.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build-windows:
+    name: Build RGDVD for Windows
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build with Unity
+        uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          projectPath: UnityProject
+          unityVersion: 6000.7.1f1
+          targetPlatform: StandaloneWindows64
+          buildMethod: RGDVD.Editor.BuildCommand.BuildWindows
+          allowDirtyBuild: true
+
+      - name: Upload Windows player
+        uses: actions/upload-artifact@v4
+        with:
+          name: RGDVD-Windows
+          path: Builds/Windows/
+          if-no-files-found: error
+          retention-days: 14
