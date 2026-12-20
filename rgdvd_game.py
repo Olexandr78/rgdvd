@@ -645,30 +645,31 @@ class RGDVDGame(ShowBase):
         self.render.clearFog()
 
     def _setup_lighting(self) -> None:
+        """Set the midnight city look with restrained performance cost."""
         self._clear_lighting()
-        ambient = AmbientLight("soft-sky-ambient")
         quality = str(self.game_config.get("quality", "medium")).lower()
-        ambient.setColor(Vec4(0.52 if quality == "low" else 0.43,
-                              0.55 if quality == "low" else 0.47,
-                              0.60 if quality == "low" else 0.53, 1))
+        ambient = AmbientLight("midnight-city-ambient")
+        ambient.setColor(Vec4(0.20 if quality == "low" else 0.16,
+                              0.23 if quality == "low" else 0.18,
+                              0.34 if quality == "low" else 0.28, 1))
         ambient_node = self.scene_root.attachNewNode(ambient)
         self.render.setLight(ambient_node)
         self.light_nodes.append(ambient_node)
 
-        sun = DirectionalLight("late-afternoon-sun")
-        sun.setColor(Vec4(1.0, 0.91, 0.77, 1))
+        moon = DirectionalLight("cool-moonlight")
+        moon.setColor(Vec4(0.34, 0.40, 0.58, 1))
         if self.game_config.get("shadows", True) and quality != "low":
-            sun.setShadowCaster(True, 1024 if quality == "medium" else 2048,
-                                1024 if quality == "medium" else 2048)
-        sun_np = self.scene_root.attachNewNode(sun)
-        sun_np.setHpr(-32, -48, 0)
-        self.render.setLight(sun_np)
-        self.light_nodes.append(sun_np)
+            moon.setShadowCaster(True, 1024 if quality == "medium" else 2048,
+                                 1024 if quality == "medium" else 2048)
+        moon_np = self.scene_root.attachNewNode(moon)
+        moon_np.setHpr(-32, -58, 0)
+        self.render.setLight(moon_np)
+        self.light_nodes.append(moon_np)
         self.render.setShaderAuto()
 
-        fog = Fog("distance-haze")
-        fog.setColor(0.44, 0.61, 0.75)
-        fog.setExpDensity(0.00095 if quality == "low" else 0.00082)
+        fog = Fog("midnight-distance-haze")
+        fog.setColor(0.025, 0.045, 0.085)
+        fog.setExpDensity(0.00072 if quality == "low" else 0.00058)
         self.render.setFog(fog)
 
     def _build_scene(self) -> None:
@@ -781,7 +782,8 @@ class RGDVDGame(ShowBase):
                 handbrake=handbrake), dt)
             self._resolve_route_barriers(previous_x, previous_y)
             self.car.update(self.physics.x, self.physics.y, self.physics.heading,
-                            self.physics.speed, self.physics.steer_angle, dt)
+                            self.physics.speed, self.physics.steer_angle, dt,
+                            self.physics.body_roll, self.physics.body_pitch)
             if self.audio:
                 self.audio.update(self.physics.rpm, throttle,
                                   self.physics.lateral_speed,
@@ -1057,8 +1059,16 @@ class RGDVDGame(ShowBase):
                 current.x + (desired_x-current.x)*blend,
                 current.y + (desired_y-current.y)*blend,
                 current.z + (desired_z-current.z)*blend)
-            self.camera.lookAt(p.x, p.y, 1.15)
-            self.camLens.setFov(70.0 + speed_factor * 8.0)
+            look_ahead = min(7.0, abs(p.speed) * 0.12)
+            look_x = p.x + fx * look_ahead
+            look_y = p.y + fy * look_ahead
+            self.camera.lookAt(look_x, look_y, 1.25)
+            # Subtle banking communicates cornering without disorienting the player.
+            target_bank = max(-2.8, min(2.8, -p.yaw_rate * 3.2))
+            current_bank = self.camera.getR()
+            bank_blend = min(1.0, dt * 2.8)
+            self.camera.setR(current_bank + (target_bank - current_bank) * bank_blend)
+            self.camLens.setFov(68.0 + speed_factor * 11.0)
         return task.cont
 
     def userExit(self) -> None:
