@@ -66,14 +66,14 @@ func _apply_suspension_and_tires(_delta: float) -> void:
 	var space := get_world_3d().direct_space_state
 	for i in WHEEL_OFFSETS.size():
 		var origin := global_transform * (WHEEL_OFFSETS[i] + Vector3.UP * 0.15)
-		var target := origin - global_basis.y * (suspension_rest + 0.38)
+		var target := origin - global_basis.y * (suspension_rest + 0.9)
 		var query := PhysicsRayQueryParameters3D.create(origin, target)
 		query.exclude = [get_rid()]
 		var hit := space.intersect_ray(query)
 		if hit.is_empty():
 			continue
 		var distance := origin.distance_to(hit.position)
-		var compression := suspension_rest + 0.38 - distance
+		var compression := suspension_rest + 0.39 - distance
 		var point_velocity := linear_velocity + angular_velocity.cross(hit.position - global_position)
 		var spring_force := maxf(0.0, compression * suspension_stiffness - point_velocity.dot(global_basis.y) * suspension_damping)
 		apply_force(global_basis.y * spring_force, hit.position - global_position)
@@ -98,7 +98,7 @@ func _build_visuals() -> void:
 		var wheel := MeshInstance3D.new()
 		wheel.mesh = wheel_mesh
 		wheel.material_override = tire_mat
-		wheel.position = offset + Vector3.UP * 0.35
+		wheel.position = offset + Vector3.UP * -0.15
 		wheel.rotation.z = PI * 0.5
 		add_child(wheel)
 		wheel_nodes.append(wheel)
