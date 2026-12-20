@@ -1,6 +1,8 @@
 # RGDVD
 
-**RGDVD** is a Python 3D racing game project using Panda3D. It is designed around three ways to play: offline, local network (LAN), and online rooms.
+**New engine direction: Unity.** The active migration project is in `UnityProject/` and targets Unity **6000.7.1f1**. It contains the first C# driving/camera/HUD foundation and an editor-generated midnight city scene. The Windows build workflow is `.github/workflows/unity-build.yml`; it is manually triggered and requires a Unity license secret before it can produce a build.
+
+The original Python/Panda3D implementation is retained below as a legacy prototype and feature reference while the Unity version is developed. It has not been deleted or represented as already ported.
 
 ## Current build — 0.3.0
 
