@@ -78,12 +78,17 @@ class VehicleAudio:
 
     def update(self, rpm: float, throttle: float, lateral_speed: float,
                handbrake: bool, gear: int) -> None:
-        play_rate = max(0.65, min(3.2, float(rpm) / 2300.0))
+        """Mix engine, tyre scrub and shift transients from live vehicle state."""
+        rpm_value = max(700.0, min(9000.0, float(rpm)))
+        throttle_value = max(0.0, min(1.0, float(throttle)))
+        slip = min(1.0, abs(float(lateral_speed)) / 8.0)
+        play_rate = max(0.58, min(3.6, rpm_value / 2050.0))
         self.engine.setPlayRate(play_rate)
-        self.engine.setVolume(0.10 + max(0.0, min(1.0, throttle)) * 0.20)
-        slip = min(1.0, abs(lateral_speed) / 9.0)
-        tyre_volume = max(slip, 0.75 if handbrake else 0.0) * 0.34
-        self.tyres.setVolume(tyre_volume)
+        engine_volume = 0.085 + throttle_value * 0.19 + min(0.055, rpm_value / 9000.0 * 0.055)
+        self.engine.setVolume(max(0.07, min(0.34, engine_volume)))
+        scrub = max(slip, 0.82 if handbrake else 0.0)
+        self.tyres.setPlayRate(0.82 + scrub * 0.62)
+        self.tyres.setVolume(scrub * 0.36)
         if int(gear) != self.last_gear:
             self.shift.stop()
             self.shift.play()
