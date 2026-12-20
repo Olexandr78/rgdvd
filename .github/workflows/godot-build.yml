@@ -1,0 +1,50 @@
+name: Godot Windows Build
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "GodotProject/**"
+      - ".github/workflows/godot-build.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build-windows:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Download Godot 4.8
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$HOME/godot" "$HOME/.local/share/godot/export_templates/4.8.stable"
+          curl -L --fail --retry 3 \
+            https://github.com/godotengine/godot/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip \
+            -o "$RUNNER_TEMP/godot.zip"
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$HOME/godot"
+          sudo install "$HOME/godot/Godot_v4.8-stable_linux.x86_64" /usr/local/bin/godot
+          curl -L --fail --retry 3 \
+            https://github.com/godotengine/godot/releases/download/4.8-stable/Godot_v4.8-stable_export_templates.tpz \
+            -o "$RUNNER_TEMP/templates.tpz"
+          unzip -q "$RUNNER_TEMP/templates.tpz" -d "$RUNNER_TEMP/templates"
+          cp -a "$RUNNER_TEMP/templates/templates/." "$HOME/.local/share/godot/export_templates/4.8.stable/"
+
+      - name: Validate project
+        run: godot --headless --path GodotProject --editor --quit
+
+      - name: Export Windows build
+        run: |
+          mkdir -p Builds/Windows
+          godot --headless --path GodotProject --export-release "Windows Desktop" ../Builds/Windows/RGDVD.exe
+
+      - name: Upload Windows build
+        uses: actions/upload-artifact@v4
+        with:
+          name: RGDVD-Godot-Windows
+          path: Builds/Windows/
+          if-no-files-found: error
+          retention-days: 14
