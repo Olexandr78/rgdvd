@@ -159,8 +159,8 @@ class UrbanCity:
                     triangles.extend(((base, base+1, base+2),
                                       (base, base+2, base+3)))
         if vertices:
-            lit = self.rng.random() < 0.38
-            glass = ((0.72, 0.66, 0.43, 1) if lit else
+            lit = self.rng.random() < 0.62
+            glass = ((0.95, 0.68, 0.30, 1) if lit else
                      (0.10, 0.19, 0.24, 1))
             node = mesh(self.root, "repeated-window-facade", vertices,
                         triangles, glass)
