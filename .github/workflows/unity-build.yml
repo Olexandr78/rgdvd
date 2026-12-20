@@ -2,10 +2,6 @@ name: Unity Windows Build
 
 on:
   workflow_dispatch:
-  push:
-    paths:
-      - "UnityProject/**"
-      - ".github/workflows/unity-build.yml"
 
 permissions:
   contents: read
